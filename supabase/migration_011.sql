@@ -1,12 +1,12 @@
 -- Migration 011: split Languages out of Skills; Skills become free-entry tags.
 --
 -- Before: profiles.skills held checkbox *labels* in whatever UI language the
--- LALíder had selected when ticking them ("English" / "Inglês" / "Inglés", ...),
+-- LALider had selected when ticking them ("English" / "Ingles" / ..., unaccented here),
 -- plus a separate free-text profiles.skills_other.
 -- After:
---   profiles.languages — language codes 'pt' / 'en' / 'es', plus any free-text
+--   profiles.languages - language codes 'pt' / 'en' / 'es', plus any free-text
 --                        languages entered under "Other".
---   profiles.skills    — free-entry skill tags (the former non-language
+--   profiles.skills    - free-entry skill tags (the former non-language
 --                        checkbox labels are kept with their full text, and
 --                        skills_other is split on commas/semicolons).
 --
@@ -22,9 +22,11 @@ alter table public.profiles add column if not exists skills_legacy text[];
 
 with lang_map(label, code) as (
   values
-    ('portuguese', 'pt'), ('português', 'pt'), ('portugués', 'pt'),
-    ('english',    'en'), ('inglês',    'en'), ('inglés',    'en'),
-    ('spanish',    'es'), ('espanhol',  'es'), ('español',   'es')
+    -- Accented labels are written as Unicode escapes so the file is pure ASCII
+    -- and survives copy/paste (\00EA = e-circumflex, \00E9 = e-acute, \00F1 = n-tilde).
+    ('portuguese', 'pt'), (U&'portugu\00EAs', 'pt'), (U&'portugu\00E9s', 'pt'),
+    ('english',    'en'), (U&'ingl\00EAs',    'en'), (U&'ingl\00E9s',    'en'),
+    ('spanish',    'es'), ('espanhol',  'es'), (U&'espa\00F1ol',   'es')
 ),
 todo as (
   select id, coalesce(skills, '{}') as old_skills, skills_other
