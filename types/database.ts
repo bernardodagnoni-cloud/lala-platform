@@ -32,6 +32,7 @@ export type ProfileRow = {
   contact_email: string | null;
   volunteer_experience: string | null;
   cv_url: string | null;
+  languages: string[] | null;
   skills: string[] | null;
   skills_other: string | null;
   company_name: string | null;
@@ -64,6 +65,7 @@ export type ProfileInsert = {
   contact_email?: string | null;
   volunteer_experience?: string | null;
   cv_url?: string | null;
+  languages?: string[] | null;
   skills?: string[] | null;
   skills_other?: string | null;
   company_name?: string | null;

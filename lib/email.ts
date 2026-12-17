@@ -72,3 +72,34 @@ export async function sendCompanyApprovalEmail({
     `,
   });
 }
+
+const RESET_COPY = {
+  en: { subject: "Reset your LaLa Match password", heading: "Reset your password", body: "We received a request to reset the password for your LaLa Match account. Click the link below to choose a new one. The link expires in 1 hour.", cta: "Choose a new password →", ignore: "If you didn't ask for this, you can ignore this email — your password won't change." },
+  pt: { subject: "Redefina sua senha do LaLa Match", heading: "Redefina sua senha", body: "Recebemos um pedido para redefinir a senha da sua conta no LaLa Match. Clique no link abaixo para escolher uma nova. O link expira em 1 hora.", cta: "Escolher nova senha →", ignore: "Se você não fez esse pedido, ignore este e-mail — sua senha não será alterada." },
+  es: { subject: "Restablece tu contraseña de LaLa Match", heading: "Restablece tu contraseña", body: "Recibimos una solicitud para restablecer la contraseña de tu cuenta de LaLa Match. Haz clic en el enlace de abajo para elegir una nueva. El enlace vence en 1 hora.", cta: "Elegir nueva contraseña →", ignore: "Si no lo solicitaste, ignora este correo — tu contraseña no cambiará." },
+} as const;
+
+export async function sendPasswordResetEmail({
+  toEmail,
+  resetUrl,
+  locale,
+}: {
+  toEmail: string;
+  resetUrl: string;
+  locale: string;
+}) {
+  const copy = RESET_COPY[locale as keyof typeof RESET_COPY] ?? RESET_COPY.en;
+  const { error } = await getResend().emails.send({
+    from: FROM,
+    to: toEmail,
+    subject: copy.subject,
+    html: `
+      <h2>${copy.heading}</h2>
+      <p>${copy.body}</p>
+      <p><a href="${resetUrl}">${copy.cta}</a></p>
+      <p style="color:#6b7280;font-size:13px;">${copy.ignore}</p>
+      <p>The LALA Team</p>
+    `,
+  });
+  if (error) throw new Error(`${error.name}: ${error.message}`);
+}

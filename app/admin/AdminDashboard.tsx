@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatWorkExperience, formatSkills, formatList } from "@/lib/format-candidate";
+import { formatWorkExperience, formatLanguages, formatSkills, formatList } from "@/lib/format-candidate";
 import type { WorkExperienceEntry } from "@/types/database";
 
 type Diversity = {
@@ -24,8 +24,8 @@ type Profile = {
   bio: string | null;
   education: string | null;
   work_experience: WorkExperienceEntry[] | null;
+  languages: string[] | null;
   skills: string[] | null;
-  skills_other: string | null;
   opportunity_type: string[] | null;
   desired_role: string | null;
   open_to_relocate: string | null;
@@ -401,9 +401,12 @@ export default function AdminDashboard({
                   {selectedProfile.work_experience && selectedProfile.work_experience.length > 0 && (
                     <Row label="Experience" value={formatWorkExperience(selectedProfile.work_experience)} />
                   )}
-                  {(selectedProfile.skills?.length || selectedProfile.skills_other) && (
-                    <Row label="Skills" value={formatSkills(selectedProfile.skills, selectedProfile.skills_other)} />
-                  )}
+                  {selectedProfile.languages?.length ? (
+                    <Row label="Languages" value={formatLanguages(selectedProfile.languages)} />
+                  ) : null}
+                  {selectedProfile.skills?.length ? (
+                    <Row label="Skills" value={formatSkills(selectedProfile.skills)} />
+                  ) : null}
                   {selectedProfile.opportunity_type && selectedProfile.opportunity_type.length > 0 && (
                     <Row label="Opportunity type" value={formatList(selectedProfile.opportunity_type)} />
                   )}

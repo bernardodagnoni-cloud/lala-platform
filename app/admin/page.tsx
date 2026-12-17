@@ -10,7 +10,7 @@ export default async function AdminPage() {
     { data: matches },
     { data: diversity },
   ] = await Promise.all([
-    admin.from("profiles").select("id, full_name, role, phone, location, bio, education, work_experience, skills, skills_other, opportunity_type, desired_role, open_to_relocate, work_arrangements, life_stage, open_to_opportunities, linkedin_url, company_name, company_description, website, approved, created_at").order("created_at", { ascending: false }),
+    admin.from("profiles").select("id, full_name, role, phone, location, bio, education, work_experience, languages, skills, opportunity_type, desired_role, open_to_relocate, work_arrangements, life_stage, open_to_opportunities, linkedin_url, company_name, company_description, website, approved, created_at").order("created_at", { ascending: false }),
     admin
       .from("positions")
       .select("id, title, opportunity_type, location, affirmative_action, is_active, created_at, company_profile_id, profiles!company_profile_id(company_name)")

@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { GoldStar, BlueSparkle } from "@/components/brand-icons";
 import { isAdmin } from "@/lib/admin";
-import { formatWorkExperience, formatSkills, formatList } from "@/lib/format-candidate";
+import { formatWorkExperience, formatLanguages, formatSkills, formatList } from "@/lib/format-candidate";
 
 type LaliderMatch = {
   score: number;
@@ -62,7 +62,7 @@ export default async function DashboardPage() {
   const isCompany = profile.role === "company";
   const userIsAdmin = isAdmin(user.email);
 
-  const { t } = await getServerT();
+  const { t, locale } = await getServerT();
 
   let positions: import("@/types/database").PositionRow[] | null = null;
   let laliderMatches: LaliderMatch[] | null = null;
@@ -131,7 +131,7 @@ export default async function DashboardPage() {
       <main className="max-w-4xl mx-auto p-6 space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-blue-950">
-            Welcome, {isCompany ? profile.company_name || profile.full_name : profile.full_name}
+            {t.dashboard.welcome.replace("{name}", (isCompany ? profile.company_name || profile.full_name : profile.full_name) ?? "")}
           </h1>
           <p className="text-gray-500 mt-1">
             {isCompany
@@ -261,8 +261,9 @@ export default async function DashboardPage() {
                   {profile.life_stage && <div><span className="font-medium">{t.dashboard.laliderProfile.lifeStage}:</span> {profile.life_stage}</div>}
                   {profile.location && <div><span className="font-medium">{t.dashboard.laliderProfile.location}:</span> {profile.location}</div>}
                   {profile.education && <div><span className="font-medium">{t.dashboard.laliderProfile.education}:</span> {profile.education}</div>}
-                  {profile.work_experience && profile.work_experience.length > 0 && <div><span className="font-medium">{t.dashboard.laliderProfile.experience}:</span> {formatWorkExperience(profile.work_experience)}</div>}
-                  {(profile.skills?.length || profile.skills_other) && <div><span className="font-medium">{t.dashboard.laliderProfile.skills}:</span> {formatSkills(profile.skills, profile.skills_other)}</div>}
+                  {profile.work_experience && profile.work_experience.length > 0 && <div><span className="font-medium">{t.dashboard.laliderProfile.experience}:</span> {formatWorkExperience(profile.work_experience, { at: t.dashboard.laliderProfile.experienceAt, present: t.dashboard.laliderProfile.experiencePresent, locale })}</div>}
+                  {profile.languages && profile.languages.length > 0 && <div><span className="font-medium">{t.dashboard.laliderProfile.languages}:</span> {formatLanguages(profile.languages, t.profileEdit.languageNames)}</div>}
+                  {profile.skills && profile.skills.length > 0 && <div><span className="font-medium">{t.dashboard.laliderProfile.skills}:</span> {formatSkills(profile.skills)}</div>}
                   {profile.opportunity_type && profile.opportunity_type.length > 0 && <div><span className="font-medium">{t.dashboard.laliderProfile.lookingFor}:</span> {formatList(profile.opportunity_type)}</div>}
                   {profile.desired_role && <div><span className="font-medium">{t.dashboard.laliderProfile.desiredRole}:</span> {profile.desired_role}</div>}
                   {profile.open_to_relocate && <div><span className="font-medium">{t.dashboard.laliderProfile.openToRelocate}:</span> {profile.open_to_relocate}</div>}
@@ -290,7 +291,7 @@ export default async function DashboardPage() {
                 {t.dashboard.matches.sectionTitle}
                 {laliderMatches && laliderMatches.length > 0 && (
                   <span className="ml-2 text-sm font-normal text-gray-500">
-                    ({laliderMatches.length} match{laliderMatches.length > 1 ? "es" : ""})
+                    ({(laliderMatches.length === 1 ? t.dashboard.matches.countOne : t.dashboard.matches.countOther).replace("{count}", String(laliderMatches.length))})
                   </span>
                 )}
               </h2>

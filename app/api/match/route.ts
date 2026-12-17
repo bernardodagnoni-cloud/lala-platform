@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
-import { formatWorkExperience, formatSkills, formatList } from "@/lib/format-candidate";
+import { formatWorkExperience, formatLanguages, formatSkills, formatList } from "@/lib/format-candidate";
 import type { ProfileRow, PositionRow } from "@/types/database";
 
 const anthropic = new Anthropic();
@@ -37,11 +37,11 @@ export async function POST(request: NextRequest) {
 
   const { data: lalideres } = await supabase
     .from("profiles")
-    .select("id, full_name, location, bio, education, work_experience, skills, skills_other, volunteer_experience, opportunity_type, desired_role, open_to_relocate, work_arrangements, life_stage, linkedin_url")
+    .select("id, full_name, location, bio, education, work_experience, languages, skills, volunteer_experience, opportunity_type, desired_role, open_to_relocate, work_arrangements, life_stage, linkedin_url")
     .eq("role", "laLider")
     .neq("open_to_opportunities", false);
 
-  const candidates = lalideres as Pick<ProfileRow, "id" | "full_name" | "location" | "bio" | "education" | "work_experience" | "skills" | "skills_other" | "volunteer_experience" | "opportunity_type" | "desired_role" | "open_to_relocate" | "work_arrangements" | "life_stage" | "linkedin_url">[] | null;
+  const candidates = lalideres as Pick<ProfileRow, "id" | "full_name" | "location" | "bio" | "education" | "work_experience" | "languages" | "skills" | "volunteer_experience" | "opportunity_type" | "desired_role" | "open_to_relocate" | "work_arrangements" | "life_stage" | "linkedin_url">[] | null;
 
   if (!candidates || candidates.length === 0) {
     return NextResponse.json({ matches: [] });
@@ -67,7 +67,8 @@ Location: ${l.location ?? "Not specified"}
 Education: ${l.education ?? "Not specified"}
 Work experience: ${formatWorkExperience(l.work_experience)}
 Volunteer & community experience: ${l.volunteer_experience ?? "Not specified"}
-Skills: ${formatSkills(l.skills, l.skills_other)}
+Languages: ${formatLanguages(l.languages)}
+Skills: ${formatSkills(l.skills)}
 Opportunity type sought: ${formatList(l.opportunity_type)}
 Desired role / area of interest: ${l.desired_role ?? "Not specified"}
 Open to relocate: ${l.open_to_relocate ?? "Not specified"}

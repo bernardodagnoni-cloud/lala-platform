@@ -71,6 +71,8 @@ alter table public.profiles add column if not exists cv_url text;
 alter table public.profiles add column if not exists phone text;
 alter table public.profiles add column if not exists work_experience jsonb not null default '[]'::jsonb;
 alter table public.profiles add column if not exists skills_other text;
+alter table public.profiles add column if not exists languages text[];      -- migration_011
+alter table public.profiles add column if not exists skills_legacy text[];  -- migration_011
 alter table public.profiles add column if not exists work_arrangements text[];
 alter table public.profiles add column if not exists desired_role text;
 alter table public.profiles add column if not exists open_to_relocate text;

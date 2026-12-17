@@ -14,6 +14,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GoldStar, BlueSparkle } from "@/components/brand-icons";
+import { TagInput, addTags } from "@/components/tag-input";
+import { LANGUAGE_CODES, isLanguageCode, dedupeTags, splitTags, type LanguageCode } from "@/lib/tags";
 import type { ProfileRow, ProfileDiversityRow, UserRole, WorkExperienceEntry } from "@/types/database";
 
 type Profile = ProfileRow;
@@ -56,8 +58,11 @@ export default function EditProfilePage() {
   const [openToOpportunities, setOpenToOpportunities] = useState(true);
   const [availabilitySaving, setAvailabilitySaving] = useState(false);
   const [workExperience, setWorkExperience] = useState<WorkExperienceEntry[]>([emptyWorkExperience()]);
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
-  const [skillsOther, setSkillsOther] = useState("");
+  const [skills, setSkills] = useState<string[]>([]);
+  const [skillDraft, setSkillDraft] = useState("");
+  const [languages, setLanguages] = useState<LanguageCode[]>([]);
+  const [languagesOtherOn, setLanguagesOtherOn] = useState(false);
+  const [languagesOther, setLanguagesOther] = useState("");
   const [opportunityTypes, setOpportunityTypes] = useState<string[]>([]);
   const [diversityGender, setDiversityGender] = useState("");
   const [diversityGenderIdentity, setDiversityGenderIdentity] = useState("");
@@ -104,8 +109,12 @@ export default function EditProfilePage() {
           setContactEmail(data.contact_email ?? "");
           setPhone(data.phone ?? "");
           setWorkArrangements(data.work_arrangements ?? []);
-          setSelectedSkills(data.skills ?? []);
-          setSkillsOther(data.skills_other ?? "");
+          setSkills(data.skills ?? []);
+          const savedLanguages = data.languages ?? [];
+          setLanguages(savedLanguages.filter(isLanguageCode));
+          const otherLanguages = savedLanguages.filter((l) => !isLanguageCode(l));
+          setLanguagesOtherOn(otherLanguages.length > 0);
+          setLanguagesOther(otherLanguages.join(", "));
           setOpportunityTypes(data.opportunity_type ?? []);
           if (data.work_experience && data.work_experience.length > 0) {
             setWorkExperience(data.work_experience);
@@ -184,12 +193,27 @@ export default function EditProfilePage() {
     if (profile.cv_url && !profile.cv_url.startsWith("https://")) {
       setError(t.profileEdit.errorLinkedinUrl.replace("LinkedIn", "CV")); return;
     }
+    // A skill still sitting in the input (typed but not yet added) is saved too.
+    const skillsResult = addTags(skills, skillDraft);
+    if (role === "laLider" && skillsResult.error) {
+      setError(skillsResult.error === "tooLong" ? t.profileEdit.skillsTooLong : t.profileEdit.skillsTooMany);
+      return;
+    }
+    const finalSkills = skillsResult.tags;
+    const finalLanguages = dedupeTags([
+      ...LANGUAGE_CODES.filter((code) => languages.includes(code)),
+      ...(languagesOtherOn ? splitTags(languagesOther) : []),
+    ]);
     setSaving(true);
     setError(null);
 
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setError(t.profileEdit.errorSessionExpired);
+      setSaving(false);
+      return;
+    }
 
     const { data: savedProfile, error } = await supabase
       .from("profiles")
@@ -210,8 +234,8 @@ export default function EditProfilePage() {
         life_stage: role === "laLider" ? (OTHER_LIFE_STAGE_LABELS.has(lifeStage) ? lifeStageOther.trim() || null : lifeStage || null) : undefined,
         contact_email: role === "laLider" ? contactEmail.trim() || null : undefined,
         volunteer_experience: role === "laLider" ? profile.volunteer_experience ?? null : undefined,
-        skills: role === "laLider" ? (selectedSkills.length ? selectedSkills : null) : undefined,
-        skills_other: role === "laLider" ? skillsOther.trim() || null : undefined,
+        languages: role === "laLider" ? (finalLanguages.length ? finalLanguages : null) : undefined,
+        skills: role === "laLider" ? (finalSkills.length ? finalSkills : null) : undefined,
         company_name: profile.company_name,
         company_description: profile.company_description,
         website: profile.website,
@@ -223,19 +247,32 @@ export default function EditProfilePage() {
       .single();
 
     if (error) {
-      setError(error.message);
+      // Codes/messages only — never the payload, which holds personal data.
+      console.error(`[profile/edit] profile save failed: ${error.code} ${error.message}`);
+      setError(t.profileEdit.errorSaveFailed);
       setSaving(false);
       return;
     }
 
+    if (role === "laLider") {
+      setSkills(finalSkills);
+      setSkillDraft("");
+    }
+
     if (role === "laLider" && savedProfile) {
-      await supabase.from("profile_diversity").upsert({
+      const { error: diversityError } = await supabase.from("profile_diversity").upsert({
         profile_id: savedProfile.id,
         gender: diversityGender || null,
         gender_identity: diversityGenderIdentity || null,
         sexual_orientation: diversitySexualOrientation || null,
         race_color: diversityRace || null,
       }, { onConflict: "profile_id" });
+      if (diversityError) {
+        console.error(`[profile/edit] diversity save failed: ${diversityError.code} ${diversityError.message}`);
+        setError(t.profileEdit.errorSaveFailed);
+        setSaving(false);
+        return;
+      }
     }
 
     if (role === "company") {
@@ -256,7 +293,7 @@ export default function EditProfilePage() {
     setAvailabilitySaving(false);
   }
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center">{t.profileEdit.loading}</div>;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -268,7 +305,7 @@ export default function EditProfilePage() {
           {t.common.lalaPlatform}
         </Link>
         <Link href="/dashboard">
-          <Button variant="ghost" size="sm" className="text-white hover:bg-blue-900">← Dashboard</Button>
+          <Button variant="ghost" size="sm" className="text-white hover:bg-blue-900">{t.profileEdit.backToDashboard}</Button>
         </Link>
       </nav>
       <div className="h-1 w-full" style={{background: "linear-gradient(to right, #1e3a8a, #3C35DE, #FFC200)"}} />
@@ -584,29 +621,56 @@ export default function EditProfilePage() {
 
                   <div className="space-y-2">
                     <div className="space-y-1">
-                      <Label>{t.profileEdit.skills}</Label>
-                      <p className="text-xs text-gray-400">{t.profileEdit.skillsHint}</p>
+                      <Label>{t.profileEdit.languages}</Label>
+                      <p className="text-xs text-gray-400">{t.profileEdit.languagesHint}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      {t.profileEdit.skillsOptions.map((skill) => (
-                        <label key={skill} className="flex items-center gap-2 text-sm text-gray-700">
+                      {LANGUAGE_CODES.map((code) => (
+                        <label key={code} className="flex items-center gap-2 text-sm text-gray-700">
                           <Checkbox
-                            checked={selectedSkills.includes(skill)}
-                            onCheckedChange={() => setSelectedSkills((prev) => toggleValue(prev, skill))}
+                            checked={languages.includes(code)}
+                            onCheckedChange={() => setLanguages((prev) => toggleValue(prev, code) as LanguageCode[])}
                           />
-                          {skill}
+                          {t.profileEdit.languageNames[code]}
                         </label>
                       ))}
+                      <label className="flex items-center gap-2 text-sm text-gray-700">
+                        <Checkbox
+                          checked={languagesOtherOn}
+                          onCheckedChange={(checked: boolean) => setLanguagesOtherOn(checked)}
+                        />
+                        {t.profileEdit.languagesOther}
+                      </label>
                     </div>
-                    <div className="space-y-1 pt-1">
-                      <Label htmlFor="skills_other">{t.profileEdit.skillsOther}</Label>
+                    {languagesOtherOn && (
                       <Input
-                        id="skills_other"
-                        placeholder={t.profileEdit.skillsOtherPlaceholder}
-                        value={skillsOther}
-                        onChange={(e) => setSkillsOther(e.target.value)}
+                        id="languages_other"
+                        aria-label={t.profileEdit.languagesOther}
+                        placeholder={t.profileEdit.languagesOtherPlaceholder}
+                        value={languagesOther}
+                        maxLength={200}
+                        onChange={(e) => setLanguagesOther(e.target.value)}
                       />
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="space-y-1">
+                      <Label htmlFor="skills_input">{t.profileEdit.skills}</Label>
+                      <p className="text-xs text-gray-400">{t.profileEdit.skillsHint}</p>
                     </div>
+                    <TagInput
+                      id="skills_input"
+                      value={skills}
+                      onChange={setSkills}
+                      draft={skillDraft}
+                      onDraftChange={setSkillDraft}
+                      placeholder={t.profileEdit.skillsPlaceholder}
+                      addLabel={t.profileEdit.skillsAdd}
+                      removeLabel={(tag) => t.profileEdit.skillsRemove.replace("{skill}", tag)}
+                      tooLongMessage={t.profileEdit.skillsTooLong}
+                      tooManyMessage={t.profileEdit.skillsTooMany}
+                    />
                   </div>
 
                   <div className="space-y-2">
