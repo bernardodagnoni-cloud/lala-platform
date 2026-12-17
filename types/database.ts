@@ -34,7 +34,6 @@ export type ProfileRow = {
   cv_url: string | null;
   languages: string[] | null;
   skills: string[] | null;
-  skills_other: string | null;
   company_name: string | null;
   company_description: string | null;
   website: string | null;
@@ -67,7 +66,6 @@ export type ProfileInsert = {
   cv_url?: string | null;
   languages?: string[] | null;
   skills?: string[] | null;
-  skills_other?: string | null;
   company_name?: string | null;
   company_description?: string | null;
   website?: string | null;
