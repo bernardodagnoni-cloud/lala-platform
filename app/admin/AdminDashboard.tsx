@@ -49,6 +49,7 @@ type Position = {
   affirmative_action: boolean;
   is_active: boolean;
   created_at: string;
+  company_profile_id: string;
   profiles: { company_name: string | null } | null;
 };
 
@@ -62,20 +63,29 @@ type Match = {
 
 type Stats = { lalideres: number; companies: number; positions: number; matches: number };
 
-type Tab = "users" | "positions" | "matches";
+type Tab = "users" | "positions" | "matches" | "company-view";
+
+const TAB_LABELS: Record<Tab, string> = {
+  users: "Users",
+  positions: "Positions",
+  matches: "Matches",
+  "company-view": "Company view",
+};
 
 export default function AdminDashboard({
   stats,
   profiles: initialProfiles,
   positions: initialPositions,
   matches,
+  initialTab = "users",
 }: {
+  initialTab?: Tab;
   stats: Stats;
   profiles: Profile[];
   positions: Position[];
   matches: Match[];
 }) {
-  const [tab, setTab] = useState<Tab>("users");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [profiles, setProfiles] = useState(initialProfiles);
   const [positions, setPositions] = useState(initialPositions);
   const [toggling, setToggling] = useState<string | null>(null);
@@ -161,17 +171,17 @@ export default function AdminDashboard({
         {/* Tabs */}
         <div className="border-b border-gray-200">
           <div className="flex gap-6">
-            {(["users", "positions", "matches"] as Tab[]).map((t) => (
+            {(Object.keys(TAB_LABELS) as Tab[]).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`pb-3 text-sm font-medium capitalize border-b-2 transition-colors ${
+                className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
                   tab === t
                     ? "border-blue-900 text-blue-900"
                     : "border-transparent text-gray-500 hover:text-gray-800"
                 }`}
               >
-                {t}
+                {TAB_LABELS[t]}
               </button>
             ))}
           </div>
@@ -362,6 +372,59 @@ export default function AdminDashboard({
             </CardContent>
           </Card>
         )}
+        {/* Company view tab */}
+        {tab === "company-view" && (() => {
+          const companies = profiles.filter((p) => p.role === "company");
+          return (
+            <Card>
+              <CardHeader>
+                <CardTitle>See the platform as a company ({companies.length})</CardTitle>
+                <p className="text-sm text-gray-500">Open a read-only preview of a company&apos;s dashboard, positions and AI matches, exactly as they see them.</p>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b bg-gray-50 text-left text-gray-500">
+                        <th className="px-4 py-3 font-medium">Company</th>
+                        <th className="px-4 py-3 font-medium">Headquarters</th>
+                        <th className="px-4 py-3 font-medium">Positions</th>
+                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {companies.map((c) => {
+                        const name = c.company_name || c.full_name;
+                        const positionCount = positions.filter((pos) => pos.company_profile_id === c.id).length;
+                        return (
+                          <tr key={c.id} className="border-b last:border-0 hover:bg-gray-50">
+                            <td className="px-4 py-3 font-medium">{name}</td>
+                            <td className="px-4 py-3 text-gray-500">{c.location ?? "—"}</td>
+                            <td className="px-4 py-3 text-gray-500">{positionCount}</td>
+                            <td className="px-4 py-3">
+                              {c.approved
+                                ? <span className="inline-flex items-center gap-1 text-xs text-green-700 bg-green-100 rounded-full px-2 py-0.5"><span className="w-1.5 h-1.5 rounded-full bg-green-500" />Approved</span>
+                                : <span className="inline-flex items-center gap-1 text-xs text-amber-700 bg-amber-100 rounded-full px-2 py-0.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-400" />Pending</span>}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <Link href={`/admin/company-view/${c.id}`}>
+                                <Button size="sm" variant="outline">View as company →</Button>
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {companies.length === 0 && (
+                        <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">No companies yet.</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })()}
       </main>
 
       {selectedProfile && (

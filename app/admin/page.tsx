@@ -1,7 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import AdminDashboard from "./AdminDashboard";
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
   const admin = createAdminClient();
 
   const [
@@ -34,6 +35,7 @@ export default async function AdminPage() {
 
   return (
     <AdminDashboard
+      initialTab={tab === "company-view" ? "company-view" : "users"}
       stats={stats}
       profiles={profilesWithDiversity}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
