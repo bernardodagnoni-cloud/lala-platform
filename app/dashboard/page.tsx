@@ -57,10 +57,11 @@ export default async function DashboardPage() {
     .eq("user_id", user.id)
     .single();
 
-  if (!profile) redirect("/profile/edit");
+  const userIsAdmin = isAdmin(user.email);
+  // Staff admins (e.g. LALA team) may have a login but no LaLider/company profile.
+  if (!profile) redirect(userIsAdmin ? "/admin" : "/profile/edit");
 
   const isCompany = profile.role === "company";
-  const userIsAdmin = isAdmin(user.email);
 
   const { t, locale } = await getServerT();
 
