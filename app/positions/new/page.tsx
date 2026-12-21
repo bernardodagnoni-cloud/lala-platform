@@ -30,8 +30,8 @@ export default function NewPositionPage() {
       .eq("user_id", user.id)
       .single();
 
-    if (!profile) { setError("Company profile not found."); setSaving(false); return; }
-    if (!profile.approved) { setError("Your account is pending approval by the LALA team. You'll receive an email once approved."); setSaving(false); return; }
+    if (!profile) { setError(t.positionsNew.errorProfileNotFound); setSaving(false); return; }
+    if (!profile.approved) { setError(t.positionsNew.errorPendingApproval); setSaving(false); return; }
 
     const { error } = await supabase.from("positions").insert({
       company_profile_id: profile.id,
@@ -60,7 +60,7 @@ export default function NewPositionPage() {
           {t.common.lalaPlatform}
         </Link>
         <Link href="/dashboard">
-          <Button variant="ghost" size="sm" className="text-white hover:bg-blue-900">← Dashboard</Button>
+          <Button variant="ghost" size="sm" className="text-white hover:bg-blue-900">{t.profileEdit.backToDashboard}</Button>
         </Link>
       </nav>
       <div className="h-1 w-full" style={{background: "linear-gradient(to right, #1e3a8a, #3C35DE, #FFC200)"}} />

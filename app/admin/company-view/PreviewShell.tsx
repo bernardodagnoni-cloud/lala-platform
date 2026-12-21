@@ -10,8 +10,12 @@ export default function PreviewShell({
   backHref,
   backLabel,
   brandLabel,
+  bannerLabel,
+  bannerText,
   children,
 }: {
+  bannerLabel: string;
+  bannerText: string;
   companyName: string;
   backHref: string;
   backLabel: string;
@@ -22,7 +26,7 @@ export default function PreviewShell({
     <div className="min-h-screen bg-slate-50">
       <div className="bg-amber-100 border-b border-amber-300 px-6 py-2 flex items-center justify-between text-sm text-amber-900">
         <span>
-          <span className="font-semibold">Admin preview:</span> you are seeing what <span className="font-semibold">{companyName}</span> sees. Read-only.
+          <span className="font-semibold">{bannerLabel}</span> {bannerText.replace("{name}", companyName)}
         </span>
         <Link href={backHref} className="font-medium hover:underline">{backLabel}</Link>
       </div>

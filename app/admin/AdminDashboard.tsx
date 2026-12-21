@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLanguage } from "@/components/language-provider";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { formatWorkExperience, formatLanguages, formatSkills, formatList } from "@/lib/format-candidate";
 import type { WorkExperienceEntry } from "@/types/database";
 
@@ -65,12 +67,7 @@ type Stats = { lalideres: number; companies: number; positions: number; matches:
 
 type Tab = "users" | "positions" | "matches" | "company-view";
 
-const TAB_LABELS: Record<Tab, string> = {
-  users: "Users",
-  positions: "Positions",
-  matches: "Matches",
-  "company-view": "Company view",
-};
+const TABS: Tab[] = ["users", "positions", "matches", "company-view"];
 
 export default function AdminDashboard({
   stats,
@@ -85,6 +82,15 @@ export default function AdminDashboard({
   positions: Position[];
   matches: Match[];
 }) {
+  const { t: tr, locale } = useLanguage();
+  const a = tr.admin;
+  const tabLabels: Record<Tab, string> = {
+    users: a.tabUsers,
+    positions: a.tabPositions,
+    matches: a.tabMatches,
+    "company-view": a.tabCompanyView,
+  };
+  const formatDate = (d: string) => new Date(d).toLocaleDateString(locale);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [profiles, setProfiles] = useState(initialProfiles);
   const [positions, setPositions] = useState(initialPositions);
@@ -118,7 +124,7 @@ export default function AdminDashboard({
   }
 
   async function deleteProfile(id: string, name: string) {
-    if (!confirm(`Delete profile for "${name}"? This will also remove their positions, matches, and login access. This cannot be undone.`)) return;
+    if (!confirm(a.deleteConfirm.replace("{name}", name))) return;
     setDeleting(id);
     const res = await fetch(`/api/admin/profiles/${id}`, { method: "DELETE" });
     if (res.ok) {
@@ -136,7 +142,7 @@ export default function AdminDashboard({
       body: JSON.stringify({ positionId }),
     });
     const json = await res.json();
-    if (!res.ok) setMatchError(json.error ?? "Matching failed");
+    if (!res.ok) setMatchError(json.error ?? a.matchFailed);
     setMatching(null);
   }
 
@@ -144,20 +150,21 @@ export default function AdminDashboard({
     <div className="min-h-screen bg-gray-50">
       <nav className="bg-white border-b px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="text-sm text-gray-500 hover:text-gray-800">← Dashboard</Link>
+          <Link href="/dashboard" className="text-sm text-gray-500 hover:text-gray-800">{tr.profileEdit.backToDashboard}</Link>
           <span className="text-gray-300">|</span>
-          <span className="font-bold text-blue-900">Admin Portal</span>
+          <span className="font-bold text-blue-900">{a.portalTitle}</span>
         </div>
+        <LanguageSwitcher />
       </nav>
 
       <main className="max-w-6xl mx-auto p-6 space-y-6">
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "LALideres", value: stats.lalideres },
-            { label: "Companies", value: stats.companies },
-            { label: "Positions", value: stats.positions },
-            { label: "AI Matches", value: stats.matches },
+            { label: a.statLalideres, value: stats.lalideres },
+            { label: a.statCompanies, value: stats.companies },
+            { label: a.statPositions, value: stats.positions },
+            { label: a.statMatches, value: stats.matches },
           ].map((s) => (
             <Card key={s.label}>
               <CardContent className="pt-6">
@@ -171,7 +178,7 @@ export default function AdminDashboard({
         {/* Tabs */}
         <div className="border-b border-gray-200">
           <div className="flex gap-6">
-            {(Object.keys(TAB_LABELS) as Tab[]).map((t) => (
+            {TABS.map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
@@ -181,7 +188,7 @@ export default function AdminDashboard({
                     : "border-transparent text-gray-500 hover:text-gray-800"
                 }`}
               >
-                {TAB_LABELS[t]}
+                {tabLabels[t]}
               </button>
             ))}
           </div>
@@ -191,17 +198,17 @@ export default function AdminDashboard({
         {tab === "users" && (
           <Card>
             <CardHeader>
-              <CardTitle>All Users ({profiles.length})</CardTitle>
+              <CardTitle>{a.allUsers.replace("{count}", String(profiles.length))}</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-gray-50 text-left text-gray-500">
-                      <th className="px-4 py-3 font-medium">Name</th>
-                      <th className="px-4 py-3 font-medium">Role</th>
-                      <th className="px-4 py-3 font-medium">Location</th>
-                      <th className="px-4 py-3 font-medium">Joined</th>
+                      <th className="px-4 py-3 font-medium">{a.colName}</th>
+                      <th className="px-4 py-3 font-medium">{a.colRole}</th>
+                      <th className="px-4 py-3 font-medium">{a.colLocation}</th>
+                      <th className="px-4 py-3 font-medium">{a.colJoined}</th>
                       <th className="px-4 py-3 font-medium">Status</th>
                       <th className="px-4 py-3 font-medium"></th>
                     </tr>
@@ -212,12 +219,12 @@ export default function AdminDashboard({
                         <td className="px-4 py-3 font-medium">{p.full_name}</td>
                         <td className="px-4 py-3">
                           <Badge variant={p.role === "company" ? "default" : "secondary"}>
-                            {p.role === "laLider" ? "LALider" : "Company"}
+                            {p.role === "laLider" ? a.roleLalider : a.roleCompany}
                           </Badge>
                         </td>
                         <td className="px-4 py-3 text-gray-500">{p.location ?? "—"}</td>
                         <td className="px-4 py-3 text-gray-500">
-                          {new Date(p.created_at).toLocaleDateString()}
+                          {formatDate(p.created_at)}
                         </td>
                         <td className="px-4 py-3">
                           {p.role === "company" && (
@@ -235,7 +242,7 @@ export default function AdminDashboard({
                                 onClick={() => approveProfile(p.id)}
                                 className="bg-green-600 hover:bg-green-700 text-white"
                               >
-                                {approving === p.id ? "Approving…" : "Approve"}
+                                {approving === p.id ? a.approving : a.approve}
                               </Button>
                             )}
                             <Button
@@ -245,14 +252,14 @@ export default function AdminDashboard({
                               onClick={() => deleteProfile(p.id, p.full_name)}
                               className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
                             >
-                              {deleting === p.id ? "Deleting…" : "Delete"}
+                              {deleting === p.id ? a.deleting : a.delete}
                             </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                     {profiles.length === 0 && (
-                      <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">No users yet.</td></tr>
+                      <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">{a.noUsers}</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -265,7 +272,7 @@ export default function AdminDashboard({
         {tab === "positions" && (
           <Card>
             <CardHeader>
-              <CardTitle>All Positions ({positions.length})</CardTitle>
+              <CardTitle>{a.allPositions.replace("{count}", String(positions.length))}</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               {matchError && (
@@ -275,11 +282,11 @@ export default function AdminDashboard({
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-gray-50 text-left text-gray-500">
-                      <th className="px-4 py-3 font-medium">Title</th>
-                      <th className="px-4 py-3 font-medium">Company</th>
-                      <th className="px-4 py-3 font-medium">Type</th>
+                      <th className="px-4 py-3 font-medium">{a.colTitle}</th>
+                      <th className="px-4 py-3 font-medium">{a.colCompany}</th>
+                      <th className="px-4 py-3 font-medium">{a.colType}</th>
                       <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Actions</th>
+                      <th className="px-4 py-3 font-medium">{a.colActions}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -291,9 +298,9 @@ export default function AdminDashboard({
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-1.5">
                             <Badge variant={pos.is_active ? "default" : "secondary"}>
-                              {pos.is_active ? "Active" : "Closed"}
+                              {pos.is_active ? tr.dashboard.positions.active : tr.dashboard.positions.closed}
                             </Badge>
-                            {pos.affirmative_action && <Badge variant="outline">Affirmative action</Badge>}
+                            {pos.affirmative_action && <Badge variant="outline">{a.affirmativeAction}</Badge>}
                           </div>
                         </td>
                         <td className="px-4 py-3">
@@ -304,21 +311,21 @@ export default function AdminDashboard({
                               disabled={toggling === pos.id}
                               onClick={() => togglePosition(pos.id, pos.is_active)}
                             >
-                              {toggling === pos.id ? "…" : pos.is_active ? "Deactivate" : "Activate"}
+                              {toggling === pos.id ? "…" : pos.is_active ? a.deactivate : a.activate}
                             </Button>
                             <Button
                               size="sm"
                               disabled={matching === pos.id}
                               onClick={() => triggerMatch(pos.id)}
                             >
-                              {matching === pos.id ? "Running…" : "Run AI match"}
+                              {matching === pos.id ? a.running : a.runMatch}
                             </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                     {positions.length === 0 && (
-                      <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">No positions yet.</td></tr>
+                      <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">{a.noPositions}</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -331,17 +338,17 @@ export default function AdminDashboard({
         {tab === "matches" && (
           <Card>
             <CardHeader>
-              <CardTitle>All Matches ({matches.length})</CardTitle>
+              <CardTitle>{a.allMatches.replace("{count}", String(matches.length))}</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-gray-50 text-left text-gray-500">
-                      <th className="px-4 py-3 font-medium">Position</th>
-                      <th className="px-4 py-3 font-medium">Candidate</th>
-                      <th className="px-4 py-3 font-medium">Score</th>
-                      <th className="px-4 py-3 font-medium">Date</th>
+                      <th className="px-4 py-3 font-medium">{a.colPosition}</th>
+                      <th className="px-4 py-3 font-medium">{a.colCandidate}</th>
+                      <th className="px-4 py-3 font-medium">{a.colScore}</th>
+                      <th className="px-4 py-3 font-medium">{a.colDate}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -359,12 +366,12 @@ export default function AdminDashboard({
                           </span>
                         </td>
                         <td className="px-4 py-3 text-gray-500">
-                          {new Date(m.created_at).toLocaleDateString()}
+                          {formatDate(m.created_at)}
                         </td>
                       </tr>
                     ))}
                     {matches.length === 0 && (
-                      <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-400">No matches yet.</td></tr>
+                      <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-400">{a.noMatches}</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -380,11 +387,11 @@ export default function AdminDashboard({
               <CardHeader>
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <CardTitle>See the platform as a company ({companies.length})</CardTitle>
-                    <p className="text-sm text-gray-500 mt-1">Open a read-only preview of a company&apos;s dashboard, positions and AI matches, exactly as they see them.</p>
+                    <CardTitle>{a.companyViewTitle.replace("{count}", String(companies.length))}</CardTitle>
+                    <p className="text-sm text-gray-500 mt-1">{a.companyViewDescription}</p>
                   </div>
                   <Link href="/admin/company-view/empty-forms" className="shrink-0">
-                    <Button size="sm">Preview empty company forms</Button>
+                    <Button size="sm">{a.previewEmptyForms}</Button>
                   </Link>
                 </div>
               </CardHeader>
@@ -393,9 +400,9 @@ export default function AdminDashboard({
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-gray-50 text-left text-gray-500">
-                        <th className="px-4 py-3 font-medium">Company</th>
-                        <th className="px-4 py-3 font-medium">Headquarters</th>
-                        <th className="px-4 py-3 font-medium">Positions</th>
+                        <th className="px-4 py-3 font-medium">{a.colCompany}</th>
+                        <th className="px-4 py-3 font-medium">{a.colHeadquarters}</th>
+                        <th className="px-4 py-3 font-medium">{a.colPositionCount}</th>
                         <th className="px-4 py-3 font-medium">Status</th>
                         <th className="px-4 py-3 font-medium"></th>
                       </tr>
@@ -416,14 +423,14 @@ export default function AdminDashboard({
                             </td>
                             <td className="px-4 py-3 text-right">
                               <Link href={`/admin/company-view/${c.id}`}>
-                                <Button size="sm" variant="outline">View as company →</Button>
+                                <Button size="sm" variant="outline">{a.viewAsCompany}</Button>
                               </Link>
                             </td>
                           </tr>
                         );
                       })}
                       {companies.length === 0 && (
-                        <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">No companies yet.</td></tr>
+                        <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">{a.noCompanies}</td></tr>
                       )}
                     </tbody>
                   </table>
@@ -444,55 +451,55 @@ export default function AdminDashboard({
             <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
               <div>
                 <h2 className="font-semibold text-blue-900">{selectedProfile.full_name}</h2>
-                <p className="text-xs text-gray-400 mt-0.5">Joined {new Date(selectedProfile.created_at).toLocaleDateString()}</p>
+                <p className="text-xs text-gray-400 mt-0.5">{a.joined.replace("{date}", formatDate(selectedProfile.created_at))}</p>
               </div>
               <button onClick={() => setSelectedProfile(null)} className="text-gray-400 hover:text-gray-700 text-xl leading-none">✕</button>
             </div>
             <div className="p-6 space-y-4 text-sm">
               <div className="flex items-center gap-2">
                 <Badge variant={selectedProfile.role === "company" ? "default" : "secondary"}>
-                  {selectedProfile.role === "laLider" ? "LALider" : "Company"}
+                  {selectedProfile.role === "laLider" ? a.roleLalider : a.roleCompany}
                 </Badge>
                 {selectedProfile.role === "laLider" && (
                   <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${selectedProfile.open_to_opportunities !== false ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${selectedProfile.open_to_opportunities !== false ? "bg-green-500" : "bg-gray-400"}`} />
-                    {selectedProfile.open_to_opportunities !== false ? "Open to opportunities" : "Not open to opportunities"}
+                    {selectedProfile.open_to_opportunities !== false ? tr.dashboard.laliderProfile.openToOpportunities : tr.dashboard.laliderProfile.notOpenToOpportunities}
                   </span>
                 )}
               </div>
 
               {selectedProfile.role === "laLider" && (
                 <>
-                  {selectedProfile.phone && <Row label="Mobile number" value={selectedProfile.phone} />}
-                  {selectedProfile.life_stage && <Row label="Life stage" value={selectedProfile.life_stage} />}
-                  {selectedProfile.location && <Row label="Location" value={selectedProfile.location} />}
-                  {selectedProfile.education && <Row label="Education" value={selectedProfile.education} />}
-                  {selectedProfile.bio && <Row label="About" value={selectedProfile.bio} />}
+                  {selectedProfile.phone && <Row label={a.mobileNumber} value={selectedProfile.phone} />}
+                  {selectedProfile.life_stage && <Row label={tr.dashboard.laliderProfile.lifeStage} value={selectedProfile.life_stage} />}
+                  {selectedProfile.location && <Row label={tr.dashboard.laliderProfile.location} value={selectedProfile.location} />}
+                  {selectedProfile.education && <Row label={tr.dashboard.laliderProfile.education} value={selectedProfile.education} />}
+                  {selectedProfile.bio && <Row label={tr.dashboard.laliderProfile.about} value={selectedProfile.bio} />}
                   {selectedProfile.work_experience && selectedProfile.work_experience.length > 0 && (
-                    <Row label="Experience" value={formatWorkExperience(selectedProfile.work_experience)} />
+                    <Row label={tr.dashboard.laliderProfile.experience} value={formatWorkExperience(selectedProfile.work_experience, { at: tr.dashboard.laliderProfile.experienceAt, present: tr.dashboard.laliderProfile.experiencePresent, locale })} />
                   )}
                   {selectedProfile.languages?.length ? (
-                    <Row label="Languages" value={formatLanguages(selectedProfile.languages)} />
+                    <Row label={tr.dashboard.laliderProfile.languages} value={formatLanguages(selectedProfile.languages, tr.profileEdit.languageNames)} />
                   ) : null}
                   {selectedProfile.skills?.length ? (
-                    <Row label="Skills" value={formatSkills(selectedProfile.skills)} />
+                    <Row label={tr.dashboard.laliderProfile.skills} value={formatSkills(selectedProfile.skills)} />
                   ) : null}
                   {selectedProfile.opportunity_type && selectedProfile.opportunity_type.length > 0 && (
-                    <Row label="Opportunity type" value={formatList(selectedProfile.opportunity_type)} />
+                    <Row label={a.opportunityType} value={formatList(selectedProfile.opportunity_type)} />
                   )}
-                  {selectedProfile.desired_role && <Row label="Desired role" value={selectedProfile.desired_role} />}
-                  {selectedProfile.open_to_relocate && <Row label="Open to relocate" value={selectedProfile.open_to_relocate} />}
+                  {selectedProfile.desired_role && <Row label={tr.dashboard.laliderProfile.desiredRole} value={selectedProfile.desired_role} />}
+                  {selectedProfile.open_to_relocate && <Row label={tr.dashboard.laliderProfile.openToRelocate} value={selectedProfile.open_to_relocate} />}
                   {selectedProfile.work_arrangements && selectedProfile.work_arrangements.length > 0 && (
-                    <Row label="Work arrangements" value={formatList(selectedProfile.work_arrangements)} />
+                    <Row label={a.workArrangements} value={formatList(selectedProfile.work_arrangements)} />
                   )}
-                  {selectedProfile.linkedin_url && <Row label="LinkedIn" value={selectedProfile.linkedin_url} link />}
+                  {selectedProfile.linkedin_url && <Row label={tr.dashboard.laliderProfile.linkedin} value={selectedProfile.linkedin_url} link />}
                   {selectedProfile.diversity && (
                     <div className="rounded-lg ring-1 ring-blue-100 bg-blue-50/50 p-3 space-y-2">
-                      <p className="text-xs font-semibold text-blue-900 uppercase tracking-wide">Diversity census</p>
-                      {selectedProfile.diversity.gender && <Row label="Gender" value={selectedProfile.diversity.gender} />}
-                      {selectedProfile.diversity.gender_identity && <Row label="Gender identity" value={selectedProfile.diversity.gender_identity} />}
-                      {selectedProfile.diversity.sexual_orientation && <Row label="Sexual orientation" value={selectedProfile.diversity.sexual_orientation} />}
-                      {selectedProfile.diversity.race_color && <Row label="Color / race" value={selectedProfile.diversity.race_color} />}
+                      <p className="text-xs font-semibold text-blue-900 uppercase tracking-wide">{a.diversityCensus}</p>
+                      {selectedProfile.diversity.gender && <Row label={a.gender} value={selectedProfile.diversity.gender} />}
+                      {selectedProfile.diversity.gender_identity && <Row label={a.genderIdentity} value={selectedProfile.diversity.gender_identity} />}
+                      {selectedProfile.diversity.sexual_orientation && <Row label={a.sexualOrientation} value={selectedProfile.diversity.sexual_orientation} />}
+                      {selectedProfile.diversity.race_color && <Row label={a.raceColor} value={selectedProfile.diversity.race_color} />}
                     </div>
                   )}
                 </>
@@ -500,12 +507,12 @@ export default function AdminDashboard({
 
               {selectedProfile.role === "company" && (
                 <>
-                  {selectedProfile.company_name && <Row label="Company" value={selectedProfile.company_name} />}
-                  {selectedProfile.location && <Row label="Headquarters" value={selectedProfile.location} />}
-                  {selectedProfile.website && <Row label="Website" value={selectedProfile.website} link />}
-                  {selectedProfile.linkedin_url && <Row label="LinkedIn" value={selectedProfile.linkedin_url} link />}
-                  {selectedProfile.company_description && <Row label="What they do" value={selectedProfile.company_description} />}
-                  {selectedProfile.bio && <Row label="Why join" value={selectedProfile.bio} />}
+                  {selectedProfile.company_name && <Row label={tr.dashboard.companyProfile.company} value={selectedProfile.company_name} />}
+                  {selectedProfile.location && <Row label={tr.dashboard.companyProfile.headquarters} value={selectedProfile.location} />}
+                  {selectedProfile.website && <Row label={tr.dashboard.companyProfile.website} value={selectedProfile.website} link />}
+                  {selectedProfile.linkedin_url && <Row label={tr.dashboard.laliderProfile.linkedin} value={selectedProfile.linkedin_url} link />}
+                  {selectedProfile.company_description && <Row label={a.whatTheyDo} value={selectedProfile.company_description} />}
+                  {selectedProfile.bio && <Row label={a.whyJoin} value={selectedProfile.bio} />}
                 </>
               )}
             </div>

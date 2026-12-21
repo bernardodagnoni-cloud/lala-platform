@@ -29,8 +29,10 @@ export default async function CompanyViewPage({ params }: { params: Promise<{ co
     <PreviewShell
       companyName={companyName}
       backHref="/admin?tab=company-view"
-      backLabel="← Back to admin"
+      backLabel={t.admin.backToAdmin}
       brandLabel={t.common.lalaPlatform}
+      bannerLabel={t.admin.previewBannerLabel}
+      bannerText={t.admin.previewBannerText}
     >
       <main className="max-w-4xl mx-auto p-6 space-y-6">
         <div>
@@ -41,7 +43,7 @@ export default async function CompanyViewPage({ params }: { params: Promise<{ co
           {!profile.approved && (
             <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-amber-700 bg-amber-100 rounded-full px-2.5 py-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-              This company is still pending approval.
+              {t.admin.pendingApproval}
             </p>
           )}
         </div>

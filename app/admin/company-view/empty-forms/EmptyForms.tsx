@@ -9,8 +9,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { CompanyProfileFields, type CompanyProfileValues } from "@/components/company-profile-fields";
 import { PositionForm } from "@/components/position-form";
 
-const PREVIEW_NOTICE = "Admin preview: you can type in this form, but nothing is saved.";
-
 // The two forms a brand-new company fills in, rendered empty and with saving disabled.
 export default function EmptyForms() {
   const t = useT();
@@ -21,9 +19,9 @@ export default function EmptyForms() {
     <div className="space-y-10">
       <section className="space-y-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Step 1</p>
-          <h2 className="text-lg font-semibold text-blue-900">Company profile form</h2>
-          <p className="text-sm text-gray-500">What a company sees at &ldquo;{t.common.editProfile}&rdquo; after signing up.</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t.admin.step.replace("{n}", "1")}</p>
+          <h2 className="text-lg font-semibold text-blue-900">{t.admin.profileFormTitle}</h2>
+          <p className="text-sm text-gray-500">{t.admin.profileFormDescription.replace("{button}", t.common.editProfile)}</p>
         </div>
         <Card>
           <CardHeader>
@@ -43,7 +41,7 @@ export default function EmptyForms() {
             </CardContent>
             <CardFooter className="flex-col gap-2">
               <Button type="submit" disabled className="w-full">{t.profileEdit.save}</Button>
-              <p className="text-xs text-amber-700">{PREVIEW_NOTICE}</p>
+              <p className="text-xs text-amber-700">{t.admin.previewNotice}</p>
             </CardFooter>
           </form>
         </Card>
@@ -51,11 +49,11 @@ export default function EmptyForms() {
 
       <section className="space-y-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Step 2</p>
-          <h2 className="text-lg font-semibold text-blue-900">Position form</h2>
-          <p className="text-sm text-gray-500">What a company sees at &ldquo;{t.dashboard.positions.postButton}&rdquo; once approved.</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t.admin.step.replace("{n}", "2")}</p>
+          <h2 className="text-lg font-semibold text-blue-900">{t.admin.positionFormTitle}</h2>
+          <p className="text-sm text-gray-500">{t.admin.positionFormDescription.replace("{button}", t.dashboard.positions.postButton)}</p>
         </div>
-        <PositionForm previewNotice={PREVIEW_NOTICE} />
+        <PositionForm previewNotice={t.admin.previewNotice} />
       </section>
     </div>
   );

@@ -7,10 +7,12 @@ export default async function EmptyFormsPreviewPage() {
   const { t } = await getServerT();
   return (
     <PreviewShell
-      companyName="a new company"
+      companyName={t.admin.previewNewCompany}
       backHref="/admin?tab=company-view"
-      backLabel="← Back to admin"
+      backLabel={t.admin.backToAdmin}
       brandLabel={t.common.lalaPlatform}
+      bannerLabel={t.admin.previewBannerLabel}
+      bannerText={t.admin.previewBannerText}
     >
       <main className="max-w-2xl mx-auto p-6">
         <EmptyForms />

@@ -55,8 +55,10 @@ export default async function CompanyViewPositionPage({
     <PreviewShell
       companyName={companyName}
       backHref={`/admin/company-view/${companyId}`}
-      backLabel="← Back to company dashboard"
+      backLabel={t.admin.backToCompanyDashboard}
       brandLabel={t.common.lalaPlatform}
+      bannerLabel={t.admin.previewBannerLabel}
+      bannerText={t.admin.previewBannerText}
     >
       <main className="max-w-3xl mx-auto p-6 space-y-6">
         <div>
@@ -72,7 +74,7 @@ export default async function CompanyViewPositionPage({
           <Card>
             <CardContent className="py-10 text-center text-gray-400 space-y-1">
               <p>{t.positionsMatches.analyzeDescription}</p>
-              <p className="text-xs">No AI matches have been run for this position yet. The company would see a &ldquo;{t.positionsMatches.findMatches}&rdquo; button here.</p>
+              <p className="text-xs">{t.admin.noMatchesRunYet.replace("{button}", t.positionsMatches.findMatches)}</p>
             </CardContent>
           </Card>
         ) : (
@@ -88,7 +90,7 @@ export default async function CompanyViewPositionPage({
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div>
-                        <CardTitle className="text-base">#{i + 1}: {match.profiles?.full_name ?? "Unknown"}</CardTitle>
+                        <CardTitle className="text-base">#{i + 1}: {match.profiles?.full_name ?? t.positionsMatches.unknownCandidate}</CardTitle>
                         <CardDescription>{t.positionsMatches.matchScore}</CardDescription>
                       </div>
                       <ScoreBadge score={match.score} />

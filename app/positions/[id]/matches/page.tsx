@@ -13,7 +13,7 @@ import type { ProfileDiversityRow } from "@/types/database";
 
 type Match = {
   candidateId: string;
-  name: string;
+  name: string | null;
   score: number;
   matchReason: string;
   gaps: string;
@@ -97,7 +97,7 @@ export default function MatchesPage() {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const mapped = existingMatches.map((m: any) => ({
           candidateId: m.lalider_profile_id,
-          name: m.profiles?.full_name ?? "Unknown",
+          name: m.profiles?.full_name ?? null,
           score: m.score,
           matchReason: m.match_reason,
           gaps: m.gaps ?? "",
@@ -122,13 +122,13 @@ export default function MatchesPage() {
         body: JSON.stringify({ positionId: id }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Matching failed");
+      if (!res.ok) throw new Error(json.error ?? t.positionsMatches.matchingFailed);
       const newMatches: Match[] = json.matches ?? [];
       setMatches(newMatches);
       setFetched(true);
       await loadDiversity(newMatches.map((m) => m.candidateId), position?.affirmative_action ?? false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unknown error");
+      setError(e instanceof Error ? e.message : t.positionsMatches.unknownError);
     } finally {
       setLoading(false);
     }
@@ -141,7 +141,7 @@ export default function MatchesPage() {
         <BlueSparkle className="absolute -bottom-5 right-4 w-16 h-16 opacity-[0.22] pointer-events-none select-none" />
         <span className="font-brand text-xl text-white">{t.common.lalaPlatform}</span>
         <Link href="/dashboard">
-          <Button variant="ghost" size="sm" className="text-white hover:bg-blue-900">← Dashboard</Button>
+          <Button variant="ghost" size="sm" className="text-white hover:bg-blue-900">{t.profileEdit.backToDashboard}</Button>
         </Link>
       </nav>
       <div className="h-1 w-full" style={{background: "linear-gradient(to right, #1e3a8a, #3C35DE, #FFC200)"}} />
@@ -198,7 +198,7 @@ export default function MatchesPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div>
-                      <CardTitle className="text-base">#{i + 1}: {match.name}</CardTitle>
+                      <CardTitle className="text-base">#{i + 1}: {match.name ?? t.positionsMatches.unknownCandidate}</CardTitle>
                       <CardDescription>{t.positionsMatches.matchScore}</CardDescription>
                     </div>
                     <ScoreBadge score={match.score} />
