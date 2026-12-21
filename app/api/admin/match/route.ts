@@ -12,17 +12,17 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !isAdmin(user.email)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error_code: "forbidden" }, { status: 403 });
   }
 
   const { positionId } = await request.json();
-  if (!positionId) return NextResponse.json({ error: "positionId required" }, { status: 400 });
+  if (!positionId) return NextResponse.json({ error_code: "missing_position" }, { status: 400 });
 
   const admin = createAdminClient();
 
   const { data: position } = await admin.from("positions").select("*").eq("id", positionId).single();
   const pos = position as PositionRow | null;
-  if (!pos) return NextResponse.json({ error: "Position not found" }, { status: 404 });
+  if (!pos) return NextResponse.json({ error_code: "position_not_found" }, { status: 404 });
 
   const { data: companyProfile } = await admin
     .from("profiles")
@@ -102,7 +102,7 @@ Only include candidates with a score of 4 or above. Candidates:\n\n${candidatesL
     });
   } catch (aiError) {
     console.error("Anthropic API error:", aiError);
-    return NextResponse.json({ error: "AI matching failed. Please try again." }, { status: 502 });
+    return NextResponse.json({ error_code: "ai_failed" }, { status: 502 });
   }
 
   const text = response.content[0]?.type === "text" ? response.content[0].text : "[]";

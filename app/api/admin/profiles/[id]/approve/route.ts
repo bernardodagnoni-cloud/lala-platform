@@ -34,9 +34,11 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
   try {
     const { data: authUser } = await admin.auth.admin.getUserById(profile.user_id);
     if (authUser.user?.email) {
+      // Sent only in the language the company used (recorded at signup / profile save).
       await sendCompanyApprovalEmail({
         toEmail: authUser.user.email,
-        companyName: profile.company_name ?? "your company",
+        companyName: profile.company_name,
+        locale: authUser.user.user_metadata?.locale,
       });
     }
   } catch (e) {

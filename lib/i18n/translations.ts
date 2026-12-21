@@ -382,6 +382,7 @@ const en = {
     requirementsPlaceholder: "Skills, experience, education, and any other expectations…",
     submit: "Post position",
     submitting: "Posting…",
+    errorSaveFailed: "We couldn't post this position. Please try again.",
     errorProfileNotFound: "Company profile not found.",
     errorPendingApproval: "Your account is pending approval by the LALA team. You'll receive an email once approved.",
     opportunityTypes: [
@@ -413,6 +414,13 @@ const en = {
     unknownCandidate: "Unknown",
     matchingFailed: "Matching failed",
     unknownError: "Unknown error",
+    errors: {
+      unauthorized: "Your session has expired. Please sign in again.",
+      forbidden: "You don't have permission to run matching for this position.",
+      missing_position: "No position was selected.",
+      position_not_found: "This position could not be found.",
+      ai_failed: "AI matching failed. Please try again.",
+    },
   },
   admin: {
     portalTitle: "Admin Portal",
@@ -882,6 +890,7 @@ const pt = {
     requirementsPlaceholder: "Habilidades, experiência, educação e outras expectativas…",
     submit: "Publicar vaga",
     submitting: "Publicando…",
+    errorSaveFailed: "Não foi possível publicar esta vaga. Tente novamente.",
     errorProfileNotFound: "Perfil da empresa não encontrado.",
     errorPendingApproval: "Sua conta está aguardando aprovação da equipe LALA. Você receberá um e-mail quando for aprovada.",
     opportunityTypes: [
@@ -913,6 +922,13 @@ const pt = {
     unknownCandidate: "Desconhecido",
     matchingFailed: "Falha ao gerar matches",
     unknownError: "Erro desconhecido",
+    errors: {
+      unauthorized: "Sua sessão expirou. Entre novamente.",
+      forbidden: "Você não tem permissão para gerar matches para esta vaga.",
+      missing_position: "Nenhuma vaga foi selecionada.",
+      position_not_found: "Esta vaga não foi encontrada.",
+      ai_failed: "Falha ao gerar matches com IA. Tente novamente.",
+    },
   },
   admin: {
     portalTitle: "Portal do Admin",
@@ -1382,6 +1398,7 @@ const es = {
     requirementsPlaceholder: "Habilidades, experiencia, educación y otras expectativas…",
     submit: "Publicar puesto",
     submitting: "Publicando…",
+    errorSaveFailed: "No pudimos publicar esta posición. Inténtalo de nuevo.",
     errorProfileNotFound: "No se encontró el perfil de la empresa.",
     errorPendingApproval: "Tu cuenta está pendiente de aprobación por el equipo de LALA. Recibirás un correo cuando sea aprobada.",
     opportunityTypes: [
@@ -1413,6 +1430,13 @@ const es = {
     unknownCandidate: "Desconocido",
     matchingFailed: "Error al generar matches",
     unknownError: "Error desconocido",
+    errors: {
+      unauthorized: "Tu sesión expiró. Vuelve a iniciar sesión.",
+      forbidden: "No tienes permiso para generar matches para esta posición.",
+      missing_position: "No se seleccionó ninguna posición.",
+      position_not_found: "No se encontró esta posición.",
+      ai_failed: "Error al generar matches con IA. Inténtalo de nuevo.",
+    },
   },
   admin: {
     portalTitle: "Portal de Admin",

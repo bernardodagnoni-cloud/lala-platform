@@ -141,8 +141,8 @@ export default function AdminDashboard({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ positionId }),
     });
-    const json = await res.json();
-    if (!res.ok) setMatchError(json.error ?? a.matchFailed);
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) setMatchError(tr.positionsMatches.errors[json.error_code as keyof typeof tr.positionsMatches.errors] ?? a.matchFailed);
     setMatching(null);
   }
 

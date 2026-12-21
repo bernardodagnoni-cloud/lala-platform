@@ -45,7 +45,10 @@ export default function NewPositionPage() {
       is_active: true,
     });
 
-    if (error) { setError(error.message); setSaving(false); return; }
+    if (error) {
+      console.error(`[positions/new] insert failed: ${error.code} ${error.message}`);
+      setError(t.positionsNew.errorSaveFailed); setSaving(false); return;
+    }
 
     router.push("/dashboard");
   }

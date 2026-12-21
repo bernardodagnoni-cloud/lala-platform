@@ -122,7 +122,7 @@ export default function MatchesPage() {
         body: JSON.stringify({ positionId: id }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? t.positionsMatches.matchingFailed);
+      if (!res.ok) throw new Error(t.positionsMatches.errors[json.error_code as keyof typeof t.positionsMatches.errors] ?? t.positionsMatches.matchingFailed);
       const newMatches: Match[] = json.matches ?? [];
       setMatches(newMatches);
       setFetched(true);

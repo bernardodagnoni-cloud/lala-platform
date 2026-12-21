@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { useT } from "@/components/language-provider";
+import { useT, useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -24,6 +24,7 @@ function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useT();
+  const { locale } = useLanguage();
   // LaLíder sign-in is handled entirely by /auth/activate now (it looks the
   // LALA ID up and transparently creates a new record if one doesn't exist
   // yet, instead of asking the user to pick between two screens). Anything
@@ -55,7 +56,7 @@ function SignupForm() {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: companyEmail,
       password: companyPassword,
-      options: { data: { full_name: companyFullName.trim(), role: "company" } },
+      options: { data: { full_name: companyFullName.trim(), role: "company", locale } },
     });
 
     if (signUpError) { setError(t.auth.signup.errorGeneric); setLoading(false); return; }
