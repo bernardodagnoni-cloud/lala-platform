@@ -378,8 +378,15 @@ export default function AdminDashboard({
           return (
             <Card>
               <CardHeader>
-                <CardTitle>See the platform as a company ({companies.length})</CardTitle>
-                <p className="text-sm text-gray-500">Open a read-only preview of a company&apos;s dashboard, positions and AI matches, exactly as they see them.</p>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <CardTitle>See the platform as a company ({companies.length})</CardTitle>
+                    <p className="text-sm text-gray-500 mt-1">Open a read-only preview of a company&apos;s dashboard, positions and AI matches, exactly as they see them.</p>
+                  </div>
+                  <Link href="/admin/company-view/empty-forms" className="shrink-0">
+                    <Button size="sm">Preview empty company forms</Button>
+                  </Link>
+                </div>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">

@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GoldStar, BlueSparkle } from "@/components/brand-icons";
 import { TagInput, addTags } from "@/components/tag-input";
+import { CompanyProfileFields } from "@/components/company-profile-fields";
 import { LANGUAGE_CODES, isLanguageCode, dedupeTags, splitTags, type LanguageCode } from "@/lib/tags";
 import type { ProfileRow, ProfileDiversityRow, UserRole, WorkExperienceEntry } from "@/types/database";
 
@@ -760,66 +761,7 @@ export default function EditProfilePage() {
               )}
 
               {role === "company" && (
-                <>
-                  <div className="space-y-1">
-                    <Label htmlFor="company_name">{t.profileEdit.companyName}</Label>
-                    <Input
-                      id="company_name"
-                      value={profile.company_name ?? ""}
-                      onChange={(e) => update("company_name", e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="location">{t.profileEdit.headquarters}</Label>
-                    <Input
-                      id="location"
-                      placeholder={t.profileEdit.headquartersPlaceholder}
-                      value={profile.location ?? ""}
-                      onChange={(e) => update("location", e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="website">{t.profileEdit.website}</Label>
-                    <Input
-                      id="website"
-                      type="url"
-                      placeholder="https://"
-                      value={profile.website ?? ""}
-                      onChange={(e) => update("website", e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="linkedin_url">{t.profileEdit.linkedinCompany}</Label>
-                    <Input
-                      id="linkedin_url"
-                      type="url"
-                      placeholder={t.profileEdit.linkedinCompanyPlaceholder}
-                      value={profile.linkedin_url ?? ""}
-                      onChange={(e) => update("linkedin_url", e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="company_description">{t.profileEdit.whatCompanyDoes}</Label>
-                    <Textarea
-                      id="company_description"
-                      placeholder={t.profileEdit.whatCompanyPlaceholder}
-                      value={profile.company_description ?? ""}
-                      onChange={(e) => update("company_description", e.target.value)}
-                      rows={3}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="bio">{t.profileEdit.whyJoin}</Label>
-                    <Textarea
-                      id="bio"
-                      placeholder={t.profileEdit.whyJoinPlaceholder}
-                      value={profile.bio ?? ""}
-                      onChange={(e) => update("bio", e.target.value)}
-                      rows={3}
-                    />
-                  </div>
-                </>
+                <CompanyProfileFields values={profile} onChange={(field, value) => update(field, value)} />
               )}
             </CardContent>
             <CardFooter>
